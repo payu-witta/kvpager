@@ -96,7 +96,8 @@ class Manager {
   virtual Status fork(SeqId parent, uint32_t reserve_tokens, SeqId* out) = 0;
   virtual Status release(SeqId seq) = 0;
   virtual uint32_t match_prefix(SeqId seq, std::span<const Token> toks) = 0;
-  virtual Status append(SeqId seq, std::span<const Token> toks) = 0;
+  virtual Status append(SeqId seq, std::span<const Token> toks, bool seal) = 0;
+  virtual Status seal(SeqId seq) = 0;
   virtual SeqView view(SeqId seq) const = 0;
   virtual Stats stats() const = 0;
 };
