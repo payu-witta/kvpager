@@ -5,6 +5,6 @@ source "$repo/scripts/toolchain_env.sh"
 build=${1:-$KVPAGER_ROOT/build/kvpager}
 n=$(nproc)
 jobs=${KVPAGER_JOBS:-$((n < 8 ? n : 8))}
-cmake -S "$repo" -B "$build" -G Ninja
-cmake --build "$build" -j "$jobs"
-ctest --test-dir "$build" -j "$jobs" --output-on-failure
+timeout 600 cmake -S "$repo" -B "$build" -G Ninja
+timeout 1200 cmake --build "$build" -j "$jobs"
+timeout 900 ctest --test-dir "$build" -j "$jobs" --timeout 300 --output-on-failure --test-output-size-passed 1000 --test-output-size-failed 20000
