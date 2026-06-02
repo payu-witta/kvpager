@@ -38,7 +38,7 @@ if [ -e "$prefix" ]; then
   exit 1
 fi
 # NTFS merges sysroot headers that differ only in case
-CONDA_PKGS_DIRS=$root/toolchain/pkgs "$mm" create --no-rc -y -r "$root/toolchain" -p "$prefix" --file "$list"
+CONDA_PKGS_DIRS=$root/toolchain/pkgs "$mm" create --no-rc --offline -y -r "$root/toolchain" -p "$prefix" --file "$list"
 rm -f "$root"/toolchain/pkgs/*.conda "$root"/toolchain/pkgs/*.tar.bz2
 
 "$prefix/bin/nvcc" --version | tail -n 1
