@@ -21,3 +21,14 @@ endif()
 
 add_library(kvpager_headers INTERFACE)
 target_include_directories(kvpager_headers INTERFACE include)
+
+add_library(kvpager STATIC src/arena.cpp src/contig.cpp src/manager.cpp src/paged.cpp)
+add_library(kvpager::kvpager ALIAS kvpager)
+target_link_libraries(kvpager PUBLIC kvpager_headers)
+target_compile_options(kvpager PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:-Wall;-Wextra;-Wpedantic>")
+set_target_properties(kvpager PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+if(KVPAGER_TESTS)
+  enable_testing()
+  add_subdirectory(tests)
+endif()
