@@ -1,0 +1,21 @@
+traces = ["W*.trace"]
+timeout_s = 900
+pools = ["ample", 0.25, 0.5, 0.75]
+
+[geometry]
+layers = 24
+kv_heads = 2
+head_dim = 64
+dtype_bytes = 2
+block_tokens = 16
+
+[[policies]]
+names = ["contig_reserve", "contig_realloc", "paged", "paged_prefix", "paged_cow", "kvpager"]
+
+[[policies]]
+names = ["contig_reserve"]
+grid = { best_fit = [true] }
+
+[[policies]]
+names = ["contig_reserve"]
+oracle_length = true

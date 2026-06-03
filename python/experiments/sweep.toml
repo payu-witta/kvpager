@@ -1,0 +1,14 @@
+traces = ["sweep-*.trace"]
+timeout_s = 900
+pools = ["ample"]
+
+[geometry]
+layers = 24
+kv_heads = 2
+head_dim = 64
+dtype_bytes = 2
+block_tokens = 16
+
+[[policies]]
+names = ["paged", "paged_prefix", "paged_cow", "kvpager"]
+grid = { block_tokens = [8, 16, 32, 64] }

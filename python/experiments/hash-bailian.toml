@@ -1,0 +1,14 @@
+traces = ["hash-bailian-*.trace"]
+timeout_s = 1800
+pools = ["ample", 0.5]
+
+[geometry]
+layers = 32
+kv_heads = 8
+head_dim = 128
+dtype_bytes = 2
+block_tokens = 16
+keep_cached = true
+
+[[policies]]
+names = ["contig_reserve", "contig_realloc", "paged", "paged_prefix", "paged_cow", "kvpager"]
