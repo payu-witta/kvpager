@@ -1,0 +1,34 @@
+loads = [8, 32, 128]
+max_tokens = 32768
+
+[seeds]
+dev = [1, 2, 3, 4, 5]
+confirm = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110]
+
+[timing]
+prefill_us = 200
+step_us = 20000
+think_us = 20000000
+
+[sensitivity]
+workloads = ["W2", "W3"]
+variant = "job"
+prefill_us = [100, 400]
+
+[workloads]
+W0 = { requests = 512, variants = ["base"], secondary = ["nofilter"] }
+W1 = { requests = 512, variants = ["base"] }
+W2 = { requests = 512, variants = ["job"], secondary = ["mixed"] }
+W3 = { requests = 512, variants = ["job"], secondary = ["mixed"] }
+W4 = { requests = 256, variants = ["base"] }
+W5 = { requests = 128, variants = ["n2", "n4", "n8", "beam"] }
+
+[sweep]
+n = [2, 8, 32]
+fraction = [0.0, 0.25, 0.5, 0.75, 0.95]
+
+[hash]
+mooncake-conversation = { block = 512, ms_per_unit = 1, dev = [0, 600], confirm = [1800, 2400] }
+mooncake-toolagent = { block = 512, ms_per_unit = 1, dev = [0, 600], confirm = [1800, 2400] }
+bailian-a = { block = 16, ms_per_unit = 1000, dev = [0, 600], confirm = [3600, 4200] }
+bailian-b = { block = 16, ms_per_unit = 1000, dev = [0, 600], confirm = [3600, 4200] }
