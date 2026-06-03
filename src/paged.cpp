@@ -176,7 +176,9 @@ class PagedManager final : public Manager {
     Stats out = s_;
     out.reserved_bytes = s_.active_pages * page_bytes_;
     out.used_bytes = s_.filled_tokens * cfg_.geom.token_bytes();
-    out.meta_bytes = sizeof(*this) + pages_.capacity() * sizeof(Page) + nodes_.capacity() * sizeof(Node) + seqs_.capacity() * sizeof(Seq) + (buckets_.capacity() + free_.capacity() + table_slots_) * sizeof(PageId) + idle_.capacity() * sizeof(SeqId) + toks_.capacity() * sizeof(Token);
+    uint64_t records = pages_.capacity() * sizeof(Page) + nodes_.capacity() * sizeof(Node) + seqs_.capacity() * sizeof(Seq);
+    uint64_t ids = (buckets_.capacity() + free_.capacity() + table_slots_) * sizeof(PageId) + idle_.capacity() * sizeof(SeqId);
+    out.meta_bytes = sizeof(*this) + records + ids + toks_.capacity() * sizeof(Token);
     return out;
   }
 
