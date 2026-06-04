@@ -132,17 +132,17 @@ def run_experiment(args):
     args.out.mkdir(parents=True, exist_ok=True)
     hashes = {p: sha256(p) for p in traces}
     env = {"python": platform.python_version(), "platform": platform.platform(), "driver_sha256": sha256(args.driver) if args.driver else None}
-    pending = []
-    for path, pool, cfg, oracle_length, label, meta in jobs(spec, traces):
-        agreement = not oracle_length
-        job = {"trace": str(path), "trace_sha256": hashes[path], "pool": pool, "config": asdict(cfg), "oracle_length": oracle_length, "commit": args.commit, "env": env}
-        job |= {"driver": str(args.driver) if args.driver else None, "agreement": agreement, "timeout": spec["timeout_s"]}
-        if label:
-            job["label"] = label
-        key = hashlib.sha256(json.dumps(job, sort_keys=True).encode()).hexdigest()[:20]
-        out = args.out / f"{path.stem}-{cfg.policy}-{key}.json"
-        if not out.exists():
-            pending.append(job | {"out": str(out)})
+    def pending():
+        for path, pool, cfg, oracle_length, label, meta in jobs(spec, traces):
+            agreement = not oracle_length
+            job = {"trace": str(path), "trace_sha256": hashes[path], "pool": pool, "config": asdict(cfg), "oracle_length": oracle_length, "commit": args.commit, "env": env}
+            job |= {"driver": str(args.driver) if args.driver else None, "agreement": agreement, "timeout": spec["timeout_s"]}
+            if label:
+                job["label"] = label
+            key = hashlib.sha256(json.dumps(job, sort_keys=True).encode()).hexdigest()[:20]
+            out = args.out / f"{path.stem}-{cfg.policy}-{key}.json"
+            if not out.exists():
+                yield job | {"out": str(out)}
 
     def launch(job):
         spec_path = Path(job["out"]).with_suffix(".job")
@@ -159,9 +159,10 @@ def run_experiment(args):
         return job["out"], code
 
     args.logs.mkdir(parents=True, exist_ok=True)
-    print(f"{len(pending)} jobs, {sum(job['agreement'] for job in pending)} with the oracle check", flush=True)
     with ThreadPoolExecutor(args.workers) as ex:
-        failed = [(out, code) for out, code in ex.map(launch, pending) if code != 0]
+        queued = [(job["agreement"], ex.submit(launch, job)) for job in pending()]
+        print(f"{len(queued)} jobs, {sum(checked for checked, _ in queued)} with the oracle check", flush=True)
+        failed = [(out, code) for out, code in (f.result() for _, f in queued) if code != 0]
     for out, code in failed[:20]:
         print(f"failed ({code}): {out}")
     if failed:
