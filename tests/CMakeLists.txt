@@ -12,6 +12,9 @@ add_executable(kvpager_tests ${test_sources})
 target_link_libraries(kvpager_tests PRIVATE kvpager GTest::gtest_main)
 target_include_directories(kvpager_tests PRIVATE ${PROJECT_SOURCE_DIR}/src)
 target_compile_options(kvpager_tests PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:-Wall;-Wextra>")
+if(KVPAGER_CUDA)
+  target_sources(kvpager_tests PRIVATE cuda_kernels_test.cu)
+endif()
 
 if(KVPAGER_SANITIZE)
   # ASan can loop on DEADLYSIGNAL when ASLR is on
