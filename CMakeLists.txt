@@ -29,6 +29,7 @@ endif()
 
 add_library(kvpager_headers INTERFACE)
 target_include_directories(kvpager_headers INTERFACE include)
+target_compile_features(kvpager_headers INTERFACE cxx_std_20)
 
 add_library(kvpager STATIC src/arena.cpp src/contig.cpp src/manager.cpp src/paged.cpp)
 add_library(kvpager::kvpager ALIAS kvpager)
