@@ -3,6 +3,7 @@ import csv
 import json
 import tomllib
 from collections import defaultdict
+from functools import lru_cache
 from pathlib import Path
 from statistics import median
 
@@ -36,8 +37,9 @@ def per_trace(results):
 
 
 def rows(groups, traces):
+    load = lru_cache(maxsize=1)(read)
     for (name, pool, block, keep), got in sorted(groups.items(), key=lambda kv: tuple(map(str, kv[0]))):
-        trace = read(traces / f"{name}.trace")
+        trace = load(traces / f"{name}.trace")
         meta = dict(trace.meta)
         row = {"trace": name, "pool": pool, "block_tokens": block, "keep_cached": keep, "trace_sha256": got[next(iter(got))]["trace_sha256"]}
         row |= {k: meta[k] for k in ("workload", "variant", "load", "seed", "split", "role", "sealing")}
