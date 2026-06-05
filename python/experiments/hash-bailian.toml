@@ -11,4 +11,13 @@ block_tokens = 16
 keep_cached = true
 
 [[policies]]
-names = ["contig_reserve", "contig_realloc", "paged", "paged_prefix", "paged_cow", "kvpager"]
+names = ["contig_reserve", "paged", "paged_prefix", "paged_cow", "kvpager"]
+
+[[policies]]
+names = ["contig_realloc"]
+grid = { realloc_min_tokens = [256], realloc_growth_pct = [25], realloc_round_tokens = [16], best_fit = [true] }
+
+[[policies]]
+names = ["contig_realloc"]
+label = "unbounded"
+grid = { realloc_min_tokens = [16], realloc_growth_pct = [0], realloc_round_tokens = [1], best_fit = [false] }

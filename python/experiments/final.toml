@@ -1,0 +1,35 @@
+traces = ["W*.trace"]
+timeout_s = 900
+pools = ["ample", 0.25, 0.5, 0.75]
+
+[geometry]
+layers = 32
+kv_heads = 8
+head_dim = 128
+dtype_bytes = 2
+block_tokens = 8
+keep_cached = true
+
+[[policies]]
+names = ["contig_reserve", "paged", "paged_prefix", "paged_cow", "kvpager"]
+
+[[policies]]
+names = ["contig_realloc"]
+grid = { realloc_min_tokens = [256], realloc_growth_pct = [25], realloc_round_tokens = [16], best_fit = [true] }
+
+[[policies]]
+names = ["contig_realloc"]
+label = "unbounded"
+grid = { realloc_min_tokens = [16], realloc_growth_pct = [0], realloc_round_tokens = [1], best_fit = [false] }
+
+[[policies]]
+names = ["contig_reserve"]
+grid = { best_fit = [true] }
+
+[[policies]]
+names = ["contig_reserve"]
+oracle_length = true
+
+[[policies]]
+names = ["paged", "paged_prefix", "paged_cow", "kvpager"]
+grid = { block_tokens = [16] }

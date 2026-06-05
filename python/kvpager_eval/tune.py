@@ -11,16 +11,31 @@ REALLOC_KNOBS = ("realloc_min_tokens", "realloc_growth_pct", "realloc_round_toke
 SLACK = 1.02
 
 
+def forked_tokens(events):
+    length, total = {}, 0
+    for ev in events:
+        match ev.op:
+            case "C":
+                length[ev.seq] = 0
+            case "F":
+                length[ev.seq] = length[ev.parent]
+                total += length[ev.seq]
+            case "P" | "D":
+                length[ev.seq] += len(ev.toks)
+    return total
+
+
 def primary(results, traces):
     seen = {}
     for r in results:
         if r["name"] not in seen:
-            seen[r["name"]] = dict(read(traces / f"{r['name']}.trace").meta)
-        meta = seen[r["name"]]
+            t = read(traces / f"{r['name']}.trace")
+            seen[r["name"]] = dict(t.meta), forked_tokens(t.events)
+        meta, forked = seen[r["name"]]
         if meta["split"] != "dev":
             raise SystemExit("tuning reads dev results only")
         if meta["role"] == "primary":
-            yield r
+            yield r | {"forked_tokens": forked}
 
 
 def grouped(results, key):
@@ -54,12 +69,13 @@ def realloc_choice(results):
     table = []
     for knobs, v in found.items():
         copied = sum(r["metrics"]["copied_tokens"] for r in v)
+        forked = sum(r["forked_tokens"] for r in v)
         appended = sum(r["metrics"]["appended_tokens"] for r in v)
         row = dict(zip(REALLOC_KNOBS, knobs))
-        row |= {"peak_bytes": geometric_mean(r["metrics"]["peak_bytes"] for r in v), "copied_per_appended": copied / appended}
+        row |= {"peak_bytes": geometric_mean(r["metrics"]["peak_bytes"] for r in v), "copied_per_appended": copied / appended, "moved_per_appended": (copied - forked) / appended}
         table.append(row)
     table.sort(key=lambda r: (r["peak_bytes"], r["copied_per_appended"]))
-    bounded = [r for r in table if r["copied_per_appended"] <= 1]
+    bounded = [r for r in table if r["moved_per_appended"] <= 1]
     return {"chosen": bounded[0] if bounded else None, "unconstrained": table[0], "grid": table}
 
 

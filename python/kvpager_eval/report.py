@@ -32,7 +32,11 @@ def per_trace(results):
         policy = r["config"]["policy"] + ("_oracle_length" if r["oracle_length"] else "")
         if r["config"]["best_fit"] and policy == "contig_reserve":
             policy += "_best_fit"
+        if "label" in r:
+            policy += "_" + r["label"]
         key = r["name"], r["pool"], r["config"]["block_tokens"], r["config"]["keep_cached"]
+        if policy in groups[key]:
+            raise SystemExit(f"two results for {key} {policy}: give one of them a label")
         groups[key][policy] = r
     return groups
 

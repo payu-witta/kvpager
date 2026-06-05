@@ -1,4 +1,5 @@
 import random
+from dataclasses import asdict
 
 import pytest
 
@@ -6,8 +7,11 @@ from kvpager_eval import trace
 from kvpager_eval.analytic import every_prefix, predict
 from kvpager_eval.generate import require_unlock
 from kvpager_eval.oracle import OK, Config, replay
+from kvpager_eval.report import per_trace
+from kvpager_eval.run import jobs
 from kvpager_eval.schedule import Request, Timing, assemble, split_of
 from kvpager_eval.sweep import PROMPT, sweep
+from kvpager_eval.tune import forked_tokens
 
 CFG = dict(layers=1, kv_heads=1, head_dim=1, dtype_bytes=1, pool_bytes=2 * 10**7)
 
@@ -132,6 +136,22 @@ def test_confirm_stays_locked_without_the_named_file(tmp_path):
     for unlock, commit in ((None, "abc123"), (partial, "abc123"), (full, "def456")):
         with pytest.raises(SystemExit):
             require_unlock("confirm", unlock, commit)
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_forked_tokens_are_what_a_reservation_copies(seed):
+    _, events = assemble(mixed_units(seed), 6, seed)
+    rows = list(replay(events, Config(policy="contig_reserve", max_seq_tokens=4096, **CFG)))
+    assert all(status == OK for _, status, _ in rows)
+    assert rows[-1][2]["copied_tokens"] == forked_tokens(events) > 0
+
+
+def test_a_labeled_policy_set_stays_apart_in_the_report(tmp_path):
+    spec = {"geometry": CFG | {"block_tokens": 16}, "pools": ["ample"], "policies": [{"names": ["contig_realloc"]}, {"names": ["contig_realloc"], "label": "unbounded"}]}
+    meta, events = assemble(mixed_units(0), 3, 0)
+    trace.write(tmp_path / "t.trace", [*meta, ("role", "primary")], events)
+    results = [{"name": "t", "pool": pool, "config": asdict(cfg), "oracle_length": oracle, **({"label": label} if label else {})} for _, pool, cfg, oracle, label, _ in jobs(spec, [tmp_path / "t.trace"])]
+    assert list(per_trace(results).values())[0].keys() == {"contig_realloc", "contig_realloc_unbounded"}
 
 
 def test_split_is_stable():
