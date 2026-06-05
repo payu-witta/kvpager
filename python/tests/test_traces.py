@@ -4,6 +4,7 @@ import pytest
 
 from kvpager_eval import trace
 from kvpager_eval.analytic import every_prefix, predict
+from kvpager_eval.generate import require_unlock
 from kvpager_eval.oracle import OK, Config, replay
 from kvpager_eval.schedule import Request, Timing, assemble, split_of
 from kvpager_eval.sweep import PROMPT, sweep
@@ -120,6 +121,17 @@ def test_every_prefix_sees_sharing_the_groups_do_not_declare(seed, block, in_fli
     plain, shared = predict(t, block, every_prefix(t, block))
     assert (plain, shared) == (peak(events, "paged", block), peak(events, "kvpager", block))
     assert predict(t, block)[1] >= shared
+
+
+def test_confirm_stays_locked_without_the_named_file(tmp_path):
+    full, partial = tmp_path / "CONFIRM_UNLOCKED.md", tmp_path / "CONFIRM_W5_OUTPUTS_UNLOCKED.md"
+    for path in (full, partial):
+        path.write_text("commit abc123", encoding="utf-8")
+    require_unlock("confirm", full, "abc123")
+    require_unlock("dev", None, "abc123")
+    for unlock, commit in ((None, "abc123"), (partial, "abc123"), (full, "def456")):
+        with pytest.raises(SystemExit):
+            require_unlock("confirm", unlock, commit)
 
 
 def test_split_is_stable():

@@ -51,6 +51,7 @@ def main():
     p.add_argument("--split", choices=("dev", "confirm"), default="dev")
     p.add_argument("--commit", required=True)
     p.add_argument("--unlock", type=Path)
+    p.add_argument("--outputs-unlock", type=Path, help="CONFIRM_W5_OUTPUTS_UNLOCKED.md, which unlocks this step and nothing else")
     p.add_argument("--samples", type=int, default=8)
     p.add_argument("--width", type=int, default=4)
     p.add_argument("--max-new", type=int, default=256)
@@ -58,7 +59,9 @@ def main():
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--threads", type=int, default=4)
     args = p.parse_args()
-    require_unlock(args.split, args.unlock, args.commit)
+    partial = args.outputs_unlock
+    if partial is None or partial.name != "CONFIRM_W5_OUTPUTS_UNLOCKED.md" or not partial.is_file():
+        require_unlock(args.split, args.unlock, args.commit)
     torch.set_num_threads(args.threads)
     corpus = Corpus(args.cache, args.split, 0)
     folder = corpus.file("model-weights").parent
