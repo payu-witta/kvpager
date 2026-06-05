@@ -76,12 +76,11 @@ class PagedManager final : public Manager {
       c.table.push_back(p.table[i]);
     }
     for (size_t i = shared; i < n; ++i) {
-      PageId dst = clone(p.table[i]);
-      arena_.copy(dst * page_bytes_, p.table[i] * page_bytes_, page_bytes_);
-      c.table.push_back(dst);
+      c.table.push_back(clone(p.table[i]));
       ++s_.fork_copies;
       s_.copied_tokens += pages_[p.table[i]].fill;
     }
+    arena_.copy_pages(std::span(c.table).subspan(shared), std::span(p.table).subspan(shared), page_bytes_);
     grow(c, p.len);
     c.sealed = p.sealed;
     ++s_.forks;

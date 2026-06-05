@@ -85,6 +85,9 @@ class Arena {
   virtual void write_kv(const Geometry& g, const SeqView& v, uint32_t layer, uint32_t first, uint32_t count, const void* k, const void* val) = 0;
   virtual void read_kv(const Geometry& g, const SeqView& v, uint32_t layer, uint32_t first, uint32_t count, void* k, void* val) = 0;
   virtual void sync() = 0;
+  virtual void copy_pages(std::span<const PageId> dst, std::span<const PageId> src, uint64_t page_bytes) {
+    for (size_t i = 0; i < dst.size(); ++i) copy(dst[i] * page_bytes, src[i] * page_bytes, page_bytes);
+  }
 };
 
 class Manager {

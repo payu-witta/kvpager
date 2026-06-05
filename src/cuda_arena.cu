@@ -75,6 +75,17 @@ class CudaArena final : public Arena {
     check(cudaMemcpyAsync(slab_ + dst, slab_ + src, n, cudaMemcpyDeviceToDevice));
   }
 
+  void copy_pages(std::span<const PageId> dst, std::span<const PageId> src, uint64_t page_bytes) override {
+    // the copy engine is as fast for few or large pages
+    if (dst.size() < 4 || page_bytes > uint64_t{1} << 20) {
+      Arena::copy_pages(dst, src, page_bytes);
+      return;
+    }
+    check(cudaSetDevice(device_));
+    const PageId* ids = upload(src, dst);
+    kvpager::copy_pages(slab_, ids, ids + src.size(), static_cast<uint32_t>(src.size()), page_bytes);
+  }
+
   void write_kv(const Geometry& g, const SeqView& v, uint32_t layer, uint32_t first, uint32_t count, const void* k, const void* val) override {
     transfer(g, v, layer, first, count, const_cast<void*>(k), const_cast<void*>(val), true);
   }
@@ -119,15 +130,17 @@ class CudaArena final : public Arena {
     check(cudaGetLastError());
   }
 
-  const PageId* upload(std::span<const PageId> a) {
-    if (a.size() > slots_) {
+  const PageId* upload(std::span<const PageId> a, std::span<const PageId> b = {}) {
+    size_t n = a.size() + b.size();
+    if (n > slots_) {
       check(cudaDeviceSynchronize());
       check(cudaFree(table_));
       table_ = nullptr;
-      slots_ = 2 * a.size();
+      slots_ = 2 * n;
       check(cudaMalloc(&table_, slots_ * sizeof(PageId)));
     }
     check(cudaMemcpyAsync(table_, a.data(), a.size_bytes(), cudaMemcpyHostToDevice));
+    if (!b.empty()) check(cudaMemcpyAsync(table_ + a.size(), b.data(), b.size_bytes(), cudaMemcpyHostToDevice));
     return table_;
   }
 
