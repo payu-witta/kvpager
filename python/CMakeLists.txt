@@ -1,0 +1,8 @@
+find_package(Python COMPONENTS Interpreter Development.Module QUIET)
+find_package(pybind11 CONFIG QUIET)
+if(NOT pybind11_FOUND)
+  message(STATUS "pybind11 not found, the Python bindings are skipped")
+  return()
+endif()
+pybind11_add_module(kvpager_native bindings.cpp)
+target_link_libraries(kvpager_native PRIVATE kvpager::kvpager)
