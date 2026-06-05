@@ -248,12 +248,20 @@ def prefill_time(bench, prompts, repeats):
 
 def check(bench, prompts, steps, repeats, label):
     out = {}
-    start = time.perf_counter()
-    out["against_full_prefill"] = compare(bench, prompts, steps, policy="kvpager")
-    print(f"{label}: {len(prompts)} requests in {time.perf_counter() - start:.0f} s, largest logit difference {out['against_full_prefill']['largest_logit_difference']:.3g}, changed requests {out['against_full_prefill']['requests_with_a_changed_token']}", flush=True)
+    runs = [("storage_only", {"policy": "paged"}), ("exact_structure", {"policy": "kvpager", "same_reuse": True}), ("against_full_prefill", {"policy": "kvpager"}), ("stock_split", {})]
+    for name, kw in runs:
+        if name == "stock_split":
+            kw = {"cuts": [r["hit_tokens"] for r in out["against_full_prefill"]["per_request"]]}
+        start = time.perf_counter()
+        out[name] = compare(bench, prompts, steps, **kw)
+        print(f"{label} {name}: {len(prompts)} requests in {time.perf_counter() - start:.0f} s, largest logit difference {out[name]['largest_logit_difference']:.3g}, changed requests {out[name]['requests_with_a_changed_token']}", flush=True)
     out["independent_pages"] = independent_pages(bench, prompts[:4])
     out["held_memory"] = held_memory(bench, prompts)
     out["prefill"] = prefill_time(bench, prompts, repeats)
+    out["c1_storage_exact"] = all(out[k]["largest_logit_difference"] <= 1e-5 and not out[k]["changed_steps"] for k in ("storage_only", "exact_structure"))
+    if bench.dtype == torch.float32:
+        full = out["against_full_prefill"]
+        out["c2_float32"] = full["largest_logit_difference"] <= 1e-3 and not full["changed_steps"]
     return out
 
 
@@ -262,14 +270,15 @@ def main():
     p.add_argument("--model", type=Path, required=True)
     p.add_argument("--traces", type=Path, nargs="+", required=True, help="traces whose first prompts are used")
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--dtype", choices=("float16", "float32"), default="float16")
     p.add_argument("--requests", type=int, default=32)
     p.add_argument("--steps", type=int, default=64)
     p.add_argument("--repeats", type=int, default=5)
     p.add_argument("--block", type=int, default=16)
     p.add_argument("--device", default="cuda:0")
     args = p.parse_args()
-    bench = Bench(args.model, args.device, args.block, "float16")
-    out = {"device": torch.cuda.get_device_name(args.device), "torch": torch.__version__, "dtype": "float16", "block": args.block}
+    bench = Bench(args.model, args.device, args.block, args.dtype)
+    out = {"device": torch.cuda.get_device_name(args.device), "torch": torch.__version__, "dtype": args.dtype, "block": args.block}
     for path in args.traces:
         prompts = [list(ev.toks) for ev in read(path).events if ev.op == "P"][:args.requests]
         out[path.stem] = check(bench, prompts, args.steps, args.repeats, path.stem)
