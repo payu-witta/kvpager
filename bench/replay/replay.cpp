@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <fstream>
 #include <iostream>
 #include <map>
@@ -15,12 +16,17 @@ namespace {
 using namespace kvpager;
 using trace::Event;
 using trace::Op;
+using Clock = std::chrono::steady_clock;
+
+enum Kind { Create, Fork, Release, Match, Prompt, Seal, Decode, Kinds };
+
+constexpr std::array<const char*, Kinds> kind_names = {"create", "fork", "release", "match_prefix", "append_prompt", "seal", "append_decode"};
 
 constexpr const char* usage =
     "usage: kvreplay --trace FILE --policy NAME --layers N --kv-heads N --head-dim N --pool-bytes N\n"
     "  [--dtype-bytes N] [--block-tokens N] [--max-seq-tokens N] [--keep-cached 0|1] [--hash-bits N]\n"
     "  [--realloc-min N] [--realloc-growth N] [--realloc-round N] [--best-fit 0|1] [--oracle-length 0|1]\n"
-    "  [--arena null|host|cuda] [--device N] [--samples FILE] [--summary FILE]\n";
+    "  [--arena null|host|cuda] [--device N] [--samples FILE] [--summary FILE] [--warmup N] [--repeats N]\n";
 
 struct Options {
   std::map<std::string, std::string> values;
@@ -41,8 +47,13 @@ struct Options {
   }
 };
 
+struct Timings {
+  std::array<std::vector<uint64_t>, Kinds> call;
+  std::vector<uint64_t> copy;
+};
+
 Options parse_args(int argc, char** argv) {
-  static const std::array known = {"trace", "policy", "layers", "kv-heads", "head-dim", "dtype-bytes", "block-tokens", "pool-bytes", "max-seq-tokens", "keep-cached", "hash-bits", "realloc-min", "realloc-growth", "realloc-round", "best-fit", "oracle-length", "arena", "device", "samples", "summary"};
+  static const std::array known = {"trace", "policy", "layers", "kv-heads", "head-dim", "dtype-bytes", "block-tokens", "pool-bytes", "max-seq-tokens", "keep-cached", "hash-bits", "realloc-min", "realloc-growth", "realloc-round", "best-fit", "oracle-length", "arena", "device", "samples", "summary", "warmup", "repeats"};
   Options o;
   for (int i = 1; i < argc; i += 2) {
     std::string key = argv[i];
@@ -85,9 +96,11 @@ std::unique_ptr<Arena> make_arena(const Options& o, uint64_t bytes) {
   throw std::runtime_error("unknown arena " + kind);
 }
 
+uint64_t ns(Clock::time_point from, Clock::time_point to) { return std::chrono::duration_cast<std::chrono::nanoseconds>(to - from).count(); }
+
 class Replayer {
  public:
-  Replayer(Manager& m, bool oracle_length) : m_(m), oracle_length_(oracle_length) {}
+  Replayer(Manager& m, Arena& arena, bool oracle_length, Timings* times) : m_(m), arena_(arena), oracle_length_(oracle_length), times_(times) {}
 
   const char* apply(const Event& e) {
     uint32_t hint = oracle_length_ ? e.final_tokens : 0;
@@ -98,7 +111,7 @@ class Replayer {
         if (found == live_.end()) return "skip";
         parent = found->second;
       }
-      auto status = e.op == Op::Create ? m_.create(hint, &id) : m_.fork(parent, hint, &id);
+      auto status = e.op == Op::Create ? timed(Create, [&] { return m_.create(hint, &id); }) : timed(Fork, [&] { return m_.fork(parent, hint, &id); });
       if (status == Status::Ok) live_[e.seq] = id;
       return name(status);
     }
@@ -107,17 +120,17 @@ class Replayer {
     auto id = it->second;
     if (e.op == Op::Release) {
       live_.erase(it);
-      return name(m_.release(id));
+      return name(timed(Release, [&] { return m_.release(id); }));
     }
-    if (e.op == Op::Seal) return name(m_.seal(id));
+    if (e.op == Op::Seal) return name(timed(Seal, [&] { return m_.seal(id); }));
     std::span<const Token> toks(e.toks);
     size_t step = 1;
     if (e.op == Op::Prompt) {
-      toks = toks.subspan(m_.match_prefix(id, toks));
+      toks = toks.subspan(timed(Match, [&] { return m_.match_prefix(id, toks); }));
       step = toks.size();
     }
     for (size_t i = 0; i < toks.size(); i += step) {
-      auto status = m_.append(id, toks.subspan(i, step), e.op == Op::Decode);
+      auto status = timed(e.op == Op::Prompt ? Prompt : Decode, [&] { return m_.append(id, toks.subspan(i, step), e.op == Op::Decode); });
       if (status != Status::Ok) {
         live_.erase(e.seq);
         m_.release(id);
@@ -135,8 +148,26 @@ class Replayer {
     throw std::runtime_error("manager returned BadSeq for a live sequence");
   }
 
+  template <class F>
+  auto timed(Kind kind, F&& call) -> decltype(call()) {
+    if (!times_) return call();
+    auto copied = m_.stats().copied_tokens;
+    auto start = Clock::now();
+    auto result = call();
+    auto stop = Clock::now();
+    times_->call[kind].push_back(ns(start, stop));
+    if (m_.stats().copied_tokens != copied) {
+      auto resume = Clock::now();
+      arena_.sync();
+      times_->copy.push_back(ns(start, stop) + ns(resume, Clock::now()));
+    }
+    return result;
+  }
+
   Manager& m_;
+  Arena& arena_;
   bool oracle_length_;
+  Timings* times_;
   std::map<uint32_t, SeqId> live_;
 };
 
@@ -148,6 +179,34 @@ void write_stats(std::ostream& out, const Stats& s) {
     sep = ",";
   });
   out << '}';
+}
+
+void write_percentiles(std::ostream& out, std::vector<uint64_t> x) {
+  std::sort(x.begin(), x.end());
+  auto at = [&](size_t pct) { return x.empty() ? 0 : x[(x.size() * pct + 99) / 100 - 1]; };
+  out << "{\"n\":" << x.size() << ",\"p50_ns\":" << at(50) << ",\"p99_ns\":" << at(99) << '}';
+}
+
+void write_timings(std::ostream& out, const Timings& t) {
+  out << '{';
+  for (int k = 0; k < Kinds; ++k) {
+    out << '"' << kind_names[k] << "\":";
+    write_percentiles(out, t.call[k]);
+    out << ',';
+  }
+  out << "\"copying_ops_with_sync\":";
+  write_percentiles(out, t.copy);
+  out << '}';
+}
+
+uint64_t clock_overhead_ns() {
+  std::vector<uint64_t> x(100000);
+  for (auto& d : x) {
+    auto start = Clock::now();
+    d = ns(start, Clock::now());
+  }
+  std::nth_element(x.begin(), x.begin() + x.size() / 2, x.end());
+  return x[x.size() / 2];
 }
 
 void run(const Options& o) {
@@ -166,7 +225,7 @@ void run(const Options& o) {
   }
 
   auto m = make_manager(cfg, *arena);
-  Replayer replayer(*m, oracle_length);
+  Replayer replayer(*m, *arena, oracle_length, nullptr);
   for (size_t i = 0; i < events.size(); ++i) {
     const auto& e = events[i];
     auto status = replayer.apply(e);
@@ -177,13 +236,34 @@ void run(const Options& o) {
   }
   arena->sync();
   if (samples.is_open() && !samples.flush()) throw std::runtime_error("failed writing samples");
+  auto final_stats = m->stats();
+  m.reset();
+
+  std::vector<Timings> repeats;
+  auto warmup = o.number("warmup", 1);
+  for (uint64_t r = 0; r < o.number("repeats", 0) + (o.number("repeats", 0) ? warmup : 0); ++r) {
+    auto timed_manager = make_manager(cfg, *arena);
+    Timings t;
+    Replayer timed_replayer(*timed_manager, *arena, oracle_length, &t);
+    for (const auto& e : events) timed_replayer.apply(e);
+    arena->sync();
+    if (r >= warmup) repeats.push_back(std::move(t));
+  }
 
   auto path = o.text("summary");
   std::ofstream file;
   if (!path.empty()) file.open(path, std::ios::binary);
   std::ostream& out = path.empty() ? std::cout : file;
   out << "{\"events\":" << events.size() << ",\"final\":";
-  write_stats(out, m->stats());
+  write_stats(out, final_stats);
+  if (!repeats.empty()) {
+    out << ",\"clock_overhead_ns\":" << clock_overhead_ns() << ",\"repeats\":[";
+    for (size_t r = 0; r < repeats.size(); ++r) {
+      if (r) out << ',';
+      write_timings(out, repeats[r]);
+    }
+    out << ']';
+  }
   out << "}\n";
   if (!out.flush()) throw std::runtime_error("failed writing the summary");
 }
