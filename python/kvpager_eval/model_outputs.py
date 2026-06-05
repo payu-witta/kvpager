@@ -1,5 +1,6 @@
 import argparse
 import json
+import time
 from pathlib import Path
 
 import torch
@@ -76,6 +77,7 @@ def main():
     record_file.write_text(json.dumps(run, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     done = {r["id"] for r in jsonl(out)} if out.exists() else set()
     todo = [x for x in corpus.w5_pool if x[0] not in done]
+    start = time.monotonic()
     for n, (key, text) in enumerate(todo, 1):
         ids = torch.tensor([tokenizer.encode(chat([("user", text)]), add_special_tokens=False)], device=args.device)
         torch.manual_seed(args.seed)
@@ -88,7 +90,8 @@ def main():
         record = {"id": key, "prompt": ids[0].tolist(), "samples": samples, "beams": beams}
         with open(out, "a", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(record) + "\n")
-        print(f"{n}/{len(todo)} items", flush=True)
+        left = len(todo) - n
+        print(f"{len(corpus.w5_pool) - left}/{len(corpus.w5_pool)} items, {(time.monotonic() - start) / n:.1f} s per item", flush=True)
 
 
 if __name__ == "__main__":

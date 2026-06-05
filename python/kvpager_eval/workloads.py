@@ -202,6 +202,8 @@ class Corpus:
 
     def w5(self, rng, n, variant):
         rows = jsonl(self.file(f"w5-{self.split}"))
+        if [r["id"] for r in rows] != [key for key, _ in self.w5_pool]:
+            raise ValueError("the W5 outputs do not hold the whole pool of this split")
         items = rng.sample(rows, n)
         units = []
         for i, item in enumerate(items):
