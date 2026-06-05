@@ -134,7 +134,7 @@ def run_experiment(args):
     env = {"python": platform.python_version(), "platform": platform.platform(), "driver_sha256": sha256(args.driver) if args.driver else None}
     def pending():
         for path, pool, cfg, oracle_length, label, meta in jobs(spec, traces):
-            agreement = not oracle_length
+            agreement = spec.get("agreement", True)
             job = {"trace": str(path), "trace_sha256": hashes[path], "pool": pool, "config": asdict(cfg), "oracle_length": oracle_length, "commit": args.commit, "env": env}
             job |= {"driver": str(args.driver) if args.driver else None, "agreement": agreement, "timeout": spec["timeout_s"]}
             if label:

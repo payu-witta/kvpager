@@ -1,5 +1,6 @@
 traces = ["W*.trace"]
 roles = ["primary"]
+agreement = false
 timeout_s = 900
 pools = ["ample", 0.25, 0.5, 0.75]
 
