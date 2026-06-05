@@ -7,13 +7,14 @@ from functools import lru_cache
 from pathlib import Path
 from statistics import median
 
-from .analytic import predict
+from .analytic import every_prefix, predict
 from .oracle import CONTIG, PAGED
 from .trace import read
 
 SHARING = ("W1", "W2", "W3", "W4", "W5")
 METRICS = ("peak_bytes", "mean_bytes", "admitted_share", "peak_live_seqs", "ooms", "occupancy_at_oom", "hit_share", "copied_bytes", "cow_copies", "fork_copies", "realloc_moves", "realloc_inplace", "internal_frag_at_peak", "internal_frag_mean", "peak_cached_bytes", "mean_cached_bytes", "peak_resident_bytes", "peak_footprint", "peak_meta_bytes", "dedup_at_peak", "dedup_mean", "jw_measure3", "jw_measure4")
 OPTIONAL = ("unused_tokens_per_seq", "unusable_index_at_peak", "unusable_index_mean", "largest_free_share_at_peak", "largest_free_share_mean")
+CELL = ("role", "workload", "variant", "load", "prefill_us", "pool", "block_tokens", "keep_cached")
 
 
 def load_results(folder):
@@ -67,9 +68,26 @@ def rows(groups, traces):
         if set(got) & set(PAGED):
             row["half_page_tokens"] = (block - 1) / 2
         if pool == "ample" and base and meta["workload"] != "hash":
-            plain, shared = predict(trace, block)
-            row["predicted_saving"] = (plain - shared) / plain
+            for column, tree in (("predicted_saving", None), ("every_prefix_saving", every_prefix(trace, block))):
+                plain, shared = predict(trace, block, tree)
+                row[column] = (plain - shared) / plain
         yield row
+
+
+def cell_rows(table):
+    by = defaultdict(list)
+    for r in table:
+        by[tuple(r[k] for k in CELL)].append(r)
+    for key, group in sorted(by.items(), key=lambda kv: tuple(map(str, kv[0]))):
+        columns = dict.fromkeys(k for r in group for k in r if "." in k)
+        for policy in dict.fromkeys(k.split(".")[0] for k in columns):
+            row = dict(zip(CELL, key)) | {"policy": policy, "seeds": len(group)}
+            for column in (k for k in columns if k.startswith(policy + ".")):
+                values = [r[column] for r in group if r.get(column) is not None]
+                name = column.removeprefix(policy + ".")
+                if values:
+                    row |= {f"{name}.median": median(values), f"{name}.min": min(values), f"{name}.max": max(values), f"{name}.seeds": len(values)}
+            yield row
 
 
 def write_csv(path, rows):
@@ -100,6 +118,8 @@ def summary(rows):
         out[name] = {k: spread(v) for k, v in sorted(by.items(), key=lambda kv: (len(kv[0]), kv[0]))}
     predicted = [r for r in rows if "predicted_saving" in r]
     out["prediction_misses"] = [r["trace"] for r in predicted if not prediction_holds(r["kvpager.saving"], r["predicted_saving"])]
+    if predicted:
+        out["largest_gap_to_every_prefix"] = max(abs(r["kvpager.saving"] - r["every_prefix_saving"]) for r in predicted)
     return out
 
 
@@ -137,12 +157,14 @@ def main():
     p.add_argument("--traces", type=Path, required=True)
     p.add_argument("--config", type=Path, required=True, help="experiment config, the thresholds apply to its block size")
     p.add_argument("--table", type=Path, required=True, help="one row per trace and pool")
+    p.add_argument("--cells", type=Path, required=True, help="median and range over the seeds of every cell and policy")
     p.add_argument("--verdicts", type=Path, required=True)
     args = p.parse_args()
     with open(args.config, "rb") as f:
         block = tomllib.load(f)["geometry"]["block_tokens"]
     table = list(rows(per_trace(load_results(args.results)), args.traces))
     write_csv(args.table, table)
+    write_csv(args.cells, list(cell_rows(table)))
     args.verdicts.write_text(json.dumps(verdicts(table, block), indent=2) + "\n", encoding="utf-8", newline="\n")
 
 

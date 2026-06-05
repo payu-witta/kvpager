@@ -37,8 +37,23 @@ def drop(held, label):
         del held[label]
 
 
-def predict(trace, b):
-    groups, length = paths(trace.meta), shared_lengths(trace)
+def every_prefix(trace, b):
+    ids, chains = {}, {}
+    for ev in trace.events:
+        if ev.op != "P":
+            continue
+        node = 0
+        chains[ev.seq] = chain = []
+        for end in range(b, len(ev.toks) + 1, b):
+            node = ids.setdefault((node, ev.toks[end - b:end]), len(ids) + 1)
+            chain.append(node)
+    held = Counter(x for chain in chains.values() for x in chain)
+    groups = {seq: [x for x in chain if held[x] > 1] for seq, chain in chains.items()}
+    return groups, {x: end * b for chain in chains.values() for end, x in enumerate(chain, 1)}
+
+
+def predict(trace, b, tree=None):
+    groups, length = tree or (paths(trace.meta), shared_lengths(trace))
     held = Counter()
     ready = set()
     seqs, prompts = {}, {}

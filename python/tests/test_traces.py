@@ -3,7 +3,7 @@ import random
 import pytest
 
 from kvpager_eval import trace
-from kvpager_eval.analytic import predict
+from kvpager_eval.analytic import every_prefix, predict
 from kvpager_eval.oracle import OK, Config, replay
 from kvpager_eval.schedule import Request, Timing, assemble, split_of
 from kvpager_eval.sweep import PROMPT, sweep
@@ -108,6 +108,20 @@ def test_prompts_that_arrive_together_share_only_in_flight():
     assert saved == [0, 12]
 
 
+@pytest.mark.parametrize("seed", range(8))
+@pytest.mark.parametrize("block", [4, 16])
+@pytest.mark.parametrize("in_flight", [False, True])
+def test_every_prefix_sees_sharing_the_groups_do_not_declare(seed, block, in_flight):
+    rng = random.Random(seed)
+    stems = [tuple(range(k * 100, k * 100 + 40)) for k in range(1, 4)]
+    units = [[Request(("all",), rng.choice(stems)[:rng.randrange(1, 41)] + (1000 + r,), ((1, 2, 3),))] for r in range(20)]
+    meta, events = assemble(units, 6, seed, Timing(in_flight=in_flight))
+    t = trace.Trace(meta, events)
+    plain, shared = predict(t, block, every_prefix(t, block))
+    assert (plain, shared) == (peak(events, "paged", block), peak(events, "kvpager", block))
+    assert predict(t, block)[1] >= shared
+
+
 def test_split_is_stable():
     assert [split_of("dolly", str(i)) for i in range(8)] == [split_of("dolly", str(i)) for i in range(8)]
     share = sum(split_of("dolly", str(i)) == "dev" for i in range(4000)) / 4000
@@ -133,6 +147,7 @@ def test_sweep_matches_closed_form(n, fraction, block, in_flight):
 def test_prediction_matches_oracle_with_forks(seed, block, in_flight):
     meta, events = assemble(mixed_units(seed), 6, seed, Timing(in_flight=in_flight))
     t = trace.Trace(meta, events)
-    plain, shared = predict(t, block)
-    assert peak(events, "paged", block) == plain
-    assert peak(events, "kvpager", block) == shared
+    for tree in (None, every_prefix(t, block)):
+        plain, shared = predict(t, block, tree)
+        assert peak(events, "paged", block) == plain
+        assert peak(events, "kvpager", block) == shared
