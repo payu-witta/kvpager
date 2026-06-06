@@ -8,7 +8,7 @@ from kvpager_eval.analytic import every_prefix, predict
 from kvpager_eval.generate import require_unlock
 from kvpager_eval.oracle import OK, Config, replay
 from kvpager_eval.report import per_trace
-from kvpager_eval.run import jobs
+from kvpager_eval.run import in_scope, jobs
 from kvpager_eval.schedule import Request, Timing, assemble, split_of
 from kvpager_eval.sweep import PROMPT, sweep
 from kvpager_eval.tune import forked_tokens
@@ -152,6 +152,14 @@ def test_a_labeled_policy_set_stays_apart_in_the_report(tmp_path):
     trace.write(tmp_path / "t.trace", [*meta, ("role", "primary")], events)
     results = [{"name": "t", "pool": pool, "config": asdict(cfg), "oracle_length": oracle, **({"label": label} if label else {})} for _, pool, cfg, oracle, label, _ in jobs(spec, [tmp_path / "t.trace"])]
     assert list(per_trace(results).values())[0].keys() == {"contig_realloc", "contig_realloc_unbounded"}
+
+
+def test_oracle_scope_is_the_threshold_jobs_one_seed_and_the_hash_traces():
+    def checked(policy="contig_reserve", block=8, pool="ample", seed="102", role="primary", workload="W1"):
+        return in_scope({"workload": workload, "role": role, "seed": seed}, pool, Config(policy=policy, block_tokens=block, **CFG), 8, 101)
+
+    assert all((checked("kvpager"), checked("paged"), checked(seed="101"), checked("paged_cow", 16, seed="101"), checked(pool=0.5, workload="hash", role="hash", seed="0")))
+    assert not any((checked(), checked("paged_cow"), checked("kvpager", 16), checked("kvpager", pool=0.5), checked("kvpager", role="in_flight"), checked(pool=0.25, seed="101")))
 
 
 def test_split_is_stable():

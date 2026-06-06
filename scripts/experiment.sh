@@ -4,6 +4,8 @@ set -euo pipefail
 if [ $# -lt 4 ]; then
   echo "usage: experiment.sh dev|confirm COMMIT CACHE_DIR OUT_DIR [UNLOCK_FILE]" >&2
   echo "installs are looked up under \$HOME/\$KV_ROOT (default kv), KV_VENV, KV_MODEL_VENV and KV_BUILD override single paths" >&2
+  echo "KV_CHECK=scope (default) checks the agreement scope of the protocol against the oracle, all checks every job" >&2
+  echo "KV_JOBS caps the parallel jobs (default 12 on an idle machine, else 4), KV_ONLY limits a trial run to matching trace names" >&2
   exit 2
 fi
 split=$1 commit=$2 cache=$3 out=$4
@@ -17,10 +19,23 @@ build=${KV_BUILD:-$root/build/eval}
 traces=$out/traces/$split
 seed=1
 [ "$split" = confirm ] && seed=101
+check=${KV_CHECK:-scope}
+case $check in
+  scope) scope=(--scope-seed "$seed") ;;
+  all) scope=() ;;
+  *) echo "KV_CHECK is scope or all" >&2; exit 2 ;;
+esac
+only=()
+if [ -n "${KV_ONLY:-}" ]; then
+  read -ra only <<< "$KV_ONLY"
+  only=(--only "${only[@]}")
+fi
+load=$(cut -d' ' -f1 /proc/loadavg)
+cap=${KV_JOBS:-$(awk -v l="$load" 'BEGIN { print (l < 2 ? 12 : 4) }')}
 mkdir -p "$out"
 
 step() { echo "[$(date +%T)] $*"; }
-step "$split at $commit"
+step "$split at $commit, load $load, up to $cap parallel jobs, oracle check: $check ${KV_ONLY:+on part of the traces}"
 free -m | head -n 2
 
 found=$("$py" -I -B -c "import kvpager_eval, pathlib; print(pathlib.Path(kvpager_eval.__path__[0]).parent)")
@@ -62,8 +77,11 @@ runs=(hash-bailian:10 hash-mooncake:3 final:12)
 for spec in "${runs[@]}"; do
   name=${spec%:*}
   n=${spec#*:}
+  [ "$n" -gt "$cap" ] && n=$cap
+  checks=("${scope[@]}")
+  [ "$name" = sweep ] && checks=()
   step "replay and agreement: $name, $n parallel jobs"
-  timeout 43200 "$py" -I -B -m kvpager_eval.run experiment "$repo/python/experiments/$name.toml" --traces "$traces" --out "$out/results/$split/$name" --logs "$out/logs/$split/$name" --commit "$commit" --driver "$driver" --workers "$n"
+  timeout 43200 "$py" -I -B -m kvpager_eval.run experiment "$repo/python/experiments/$name.toml" --traces "$traces" --out "$out/results/$split/$name" --logs "$out/logs/$split/$name" --commit "$commit" --driver "$driver" --workers "$n" "${checks[@]}" "${only[@]}"
 done
 
 step "latency of manager operations on the null arena"

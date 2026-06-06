@@ -68,6 +68,14 @@ def jobs(spec, traces):
                         yield path, pool, oracle.Config(**cfg), bool(policy_set.get("oracle_length", False)), policy_set.get("label"), meta
 
 
+def in_scope(meta, pool, cfg, block, seed):
+    if meta["workload"] == "hash":
+        return True
+    if meta["role"] != "primary" or pool != "ample":
+        return False
+    return int(meta["seed"]) == seed or (cfg.policy in ("paged", "kvpager") and cfg.block_tokens == block)
+
+
 def driver_args(binary, trace, cfg, oracle_length, **output):
     flags = {"trace": trace, "policy": cfg.policy, "layers": cfg.layers, "kv-heads": cfg.kv_heads, "head-dim": cfg.head_dim, "dtype-bytes": cfg.dtype_bytes}
     flags |= {"block-tokens": cfg.block_tokens, "pool-bytes": cfg.pool_bytes, "max-seq-tokens": cfg.max_seq_tokens, "keep-cached": int(cfg.keep_cached)}
@@ -135,6 +143,8 @@ def run_experiment(args):
     def pending():
         for path, pool, cfg, oracle_length, label, meta in jobs(spec, traces):
             agreement = spec.get("agreement", True)
+            if args.scope_seed is not None:
+                agreement = agreement and in_scope(meta, pool, cfg, spec["geometry"]["block_tokens"], args.scope_seed)
             job = {"trace": str(path), "trace_sha256": hashes[path], "pool": pool, "config": asdict(cfg), "oracle_length": oracle_length, "commit": args.commit, "env": env}
             job |= {"driver": str(args.driver) if args.driver else None, "agreement": agreement, "timeout": spec["timeout_s"]}
             if label:
@@ -183,6 +193,7 @@ def main():
     many.add_argument("--commit", required=True)
     many.add_argument("--driver", type=Path, help="kvreplay binary, without it the oracle alone produces the metrics")
     many.add_argument("--workers", type=int, default=4)
+    many.add_argument("--scope-seed", type=int, help="check against the oracle only paged and kvpager on primary ample traces at the config's block size, every ample job of this seed's primary traces, and every hash trace job")
     many.add_argument("--only", nargs="+", help="file name patterns, for short runs on a part of the traces")
     many.set_defaults(func=run_experiment)
     args = p.parse_args()
