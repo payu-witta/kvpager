@@ -1,0 +1,147 @@
+{
+  "protocol": {
+    "version": "1.1",
+    "sha256": "d77506f68ec4b6149e34d1ecb2579b65a7cf35e559d8c447db0313ede9ffff84"
+  },
+  "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e",
+  "stages": {
+    "allocator": {
+      "command": "powershell -File scripts/confirm.ps1 -Stage allocator -Commit fef60966f0e2cad649c94ee3ed54c485ea94a25e",
+      "environment": {
+        "driver_sha256": "8422a0819c8628d51a12f5b1e529d8fdffdd77c1a6b0e2a2f2a1827008ceb3a4",
+        "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.12.13"
+      },
+      "w5_model_outputs_sha256": {
+        "w5-confirm.jsonl": "0f16faf00c36fabc11f5ad262d865567da81f87c12472fa149c826b24617f107",
+        "w5-confirm.run.json": "31d4ff2f265692c51ad0c5354c2c13ed08bd54303926e1dca5dde29e902a98f9"
+      },
+      "jobs": {
+        "final": {
+          "jobs": 32760,
+          "checked_against_the_oracle": 837,
+          "ample_pool_jobs_with_out_of_memory": 0
+        },
+        "hash-bailian": {
+          "jobs": 56,
+          "checked_against_the_oracle": 56,
+          "ample_pool_jobs_with_out_of_memory": 0
+        },
+        "hash-mooncake": {
+          "jobs": 56,
+          "checked_against_the_oracle": 56,
+          "ample_pool_jobs_with_out_of_memory": 0
+        }
+      }
+    }
+  },
+  "attribution": [
+    "databricks-dolly-15k, Databricks, CC BY-SA 3.0",
+    "prompts.chat, CC0 1.0 for the prompt data",
+    "cais/mmlu, MIT",
+    "NarrativeQA, google-deepmind, Apache-2.0, Wikipedia summaries under CC BY-SA 3.0",
+    "OpenAssistant oasst1, Apache-2.0",
+    "openai/human-eval and openai/grade-school-math, MIT",
+    "Mooncake FAST25 traces, whose repository carries Apache-2.0 and Mulan license files",
+    "Qwen-Bailian usage traces, Apache-2.0",
+    "Qwen2.5-0.5B-Instruct, Apache-2.0"
+  ],
+  "files": [
+    {
+      "file": "results/confirm/allocator/final-cells.csv",
+      "sha256": "ed09e717aae22993465b9845cf8b35d67c26b258becf61d17424cf71cf4279b1",
+      "command": "python -m kvpager_eval.report with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/allocator/final-per-trace.csv",
+      "sha256": "57de35aa9ca87958dfdca51bf64fbcb7b52a898e89bc5599f784019d97ac7e0f",
+      "command": "python -m kvpager_eval.report with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/allocator/final-verdicts.json",
+      "sha256": "380877237afaf684b124829f1446694c112b291808f1b97513f2ee14b269acc7",
+      "command": "python -m kvpager_eval.report with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/allocator/hash-bailian-cells.csv",
+      "sha256": "f477aa6ba0aae19e42a4f36624c7d77076851f8746b521aaf972a979a7866d55",
+      "command": "python -m kvpager_eval.report with python/experiments/hash-bailian.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/allocator/hash-bailian-per-trace.csv",
+      "sha256": "beab8185c01e026e92ad972bae9cb037f71202dddb3ab8bc51757e55f16ea927",
+      "command": "python -m kvpager_eval.report with python/experiments/hash-bailian.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/allocator/hash-bailian-verdicts.json",
+      "sha256": "9a42b45a94871ec64445c6a231cc9c6bb5e7ef170a8dc577601402be6555fd1a",
+      "command": "python -m kvpager_eval.report with python/experiments/hash-bailian.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/allocator/hash-mooncake-cells.csv",
+      "sha256": "3552f67dda448fa628d72903afc2c7bd3e7c943628d38f041fe00616b3bc262b",
+      "command": "python -m kvpager_eval.report with python/experiments/hash-mooncake.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/allocator/hash-mooncake-per-trace.csv",
+      "sha256": "1cb75bf6f32fbab7759cf43733dd35ccced031ec867969b6fbd46d1c9b847e4e",
+      "command": "python -m kvpager_eval.report with python/experiments/hash-mooncake.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/allocator/hash-mooncake-verdicts.json",
+      "sha256": "a468ba67f8cc1e14eebaaa51ec558bcce098ef46a87fddbb9a919125b7246789",
+      "command": "python -m kvpager_eval.report with python/experiments/hash-mooncake.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/allocator/latency/W0-base.json",
+      "sha256": "fcc09e9714be72ce78c464652bd090795599e667a39c5b30cd210887a20d88dd",
+      "command": "python -m kvpager_eval.latency with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/allocator/latency/W1-base.json",
+      "sha256": "ea7f702a4dcae363a2d1075628ad46e625c458635116a20549f7be4cce012a12",
+      "command": "python -m kvpager_eval.latency with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/allocator/latency/W2-job.json",
+      "sha256": "d5f56b3355f6a9f9f50a1ef03094acd3700a7e6ea9cb5dff6154b061d8d5cc73",
+      "command": "python -m kvpager_eval.latency with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/allocator/latency/W3-job.json",
+      "sha256": "c3abb84e521964793311448a56479f0ffc2d2e9b2a8153edddd50773a50787e4",
+      "command": "python -m kvpager_eval.latency with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/allocator/latency/W4-base.json",
+      "sha256": "1480402a5103e8285b0e61675f95062bc1b31a19eeb00af1a119a42550962f52",
+      "command": "python -m kvpager_eval.latency with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/allocator/latency/W5-n4.json",
+      "sha256": "5eda27958c348130459d7c7cd42f8ae777a6bc8f4b777b9dc9584a6ce696c4f1",
+      "command": "python -m kvpager_eval.latency with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/traces-confirm.sha256",
+      "sha256": "7a17ae4d16348e390c1f390dafd7c9159c425894cce5df8be28ecb2179a1ab00",
+      "command": "scripts/experiment.sh confirm, sha256sum over the traces of python -m kvpager_eval.generate with python/kvpager_eval/traces.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "provenance": {
+    "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e",
+    "config": "python/experiments/hash-bailian.toml",
+    "config_sha256": "241d7012c44159e3f5a4c84c4d3fdcb2b0302814aee21ebbeacf4d437b3140a0",
+    "trace_list": "results/traces-confirm.sha256",
+    "trace_list_sha256": "7a17ae4d16348e390c1f390dafd7c9159c425894cce5df8be28ecb2179a1ab00"
+  },
+  "block_tokens": 16,
+  "workloads": {},
+  "hash": {
+    "hash": {
+      "bailian-a-prefill200": {
+        "traces": 2,
+        "median_saving": 0.05951602354480057,
+        "min": 0.05951602354480057,
+        "max": 0.05951602354480057,
+        "share_at_least_25": 0.0,
+        "per_load": {
+          "trace": {
+            "traces": 2,
+            "median_saving": 0.05951602354480057,
+            "min": 0.05951602354480057,
+            "max": 0.05951602354480057,
+            "share_at_least_25": 0.0
+          }
+        },
+        "per_cell": {
+          "bailian-a-trace": {
+            "traces": 2,
+            "median_saving": 0.05951602354480057,
+            "min": 0.05951602354480057,
+            "max": 0.05951602354480057,
+            "share_at_least_25": 0.0
+          }
+        },
+        "prediction_misses": []
+      },
+      "bailian-b-prefill200": {
+        "traces": 2,
+        "median_saving": 0.03461573359949188,
+        "min": 0.03302785591144175,
+        "max": 0.036203611287542015,
+        "share_at_least_25": 0.0,
+        "per_load": {
+          "trace": {
+            "traces": 2,
+            "median_saving": 0.03461573359949188,
+            "min": 0.03302785591144175,
+            "max": 0.036203611287542015,
+            "share_at_least_25": 0.0
+          }
+        },
+        "per_cell": {
+          "bailian-b-trace": {
+            "traces": 2,
+            "median_saving": 0.03461573359949188,
+            "min": 0.03302785591144175,
+            "max": 0.036203611287542015,
+            "share_at_least_25": 0.0
+          }
+        },
+        "prediction_misses": []
+      }
+    }
+  },
+  "H1": {
+    "passing": [],
+    "met": false,
+    "complete": false
+  },
+  "H2": {
+    "met": true
+  }
+}
