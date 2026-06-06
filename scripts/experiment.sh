@@ -23,7 +23,7 @@ step() { echo "[$(date +%T)] $*"; }
 step "$split at $commit"
 free -m | head -n 2
 
-found=$("$py" -I -B -c "import kvpager_eval, pathlib; print(pathlib.Path(kvpager_eval.__file__).parent)")
+found=$("$py" -I -B -c "import kvpager_eval, pathlib; print(pathlib.Path(kvpager_eval.__path__[0]).parent)")
 if [ "$found" != "$repo/python" ]; then
   echo "$py imports kvpager_eval from $found and not from this checkout, run scripts/setup_env.sh from here" >&2
   exit 1
