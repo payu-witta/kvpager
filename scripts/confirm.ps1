@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory)][string]$Unlock,
     [Parameter(Mandatory)][string]$Cache,
     [Parameter(Mandatory)][string]$Out,
+    [Parameter(Mandatory)][ValidateSet("allocator", "gpu")][string]$Stage,
     [string]$KvRoot = "kv",
     [string]$Distro = "Ubuntu-24.04"
 )
@@ -25,9 +26,12 @@ $unlockPath = ConvertTo-WslPath $Unlock
 $cachePath = ConvertTo-WslPath $Cache
 $outPath = ConvertTo-WslPath $Out
 
-$expScript = ConvertTo-WslPath (Join-Path $PSScriptRoot "experiment.sh")
-wsl -d $Distro -e bash -l $expScript confirm $Commit $cachePath $outPath $unlockPath
-if ($LASTEXITCODE -ne 0) { throw "the allocator run failed with exit code $LASTEXITCODE" }
+if ($Stage -eq "allocator") {
+    $script = ConvertTo-WslPath (Join-Path $PSScriptRoot "experiment.sh")
+    wsl -d $Distro -e bash -l $script confirm $Commit $cachePath $outPath $unlockPath
+    if ($LASTEXITCODE -ne 0) { throw "the allocator run failed with exit code $LASTEXITCODE" }
+    return
+}
 
 if ((Split-Path $Unlock -Leaf) -ne "CONFIRM_UNLOCKED.md" -or -not (Select-String -LiteralPath $Unlock -SimpleMatch $Commit -Quiet)) { throw "the confirm split is locked: $Unlock must be a CONFIRM_UNLOCKED.md that names $Commit" }
 $apps = nvidia-smi --query-compute-apps=pid,process_name --format=csv,noheader
