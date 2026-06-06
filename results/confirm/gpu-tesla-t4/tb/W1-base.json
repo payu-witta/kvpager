@@ -1,0 +1,898 @@
+{
+  "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e",
+  "config": "python/experiments/final.toml",
+  "trace_sha256": "dc26dcaae05d15744ba78e0c3c4944e4cf31377fb42e4870f860e71bde8d9b81",
+  "trace": "W1-base-32-s101.trace",
+  "arena": "cuda",
+  "geometry": {
+    "layers": 24,
+    "kv_heads": 2,
+    "head_dim": 64,
+    "dtype_bytes": 2,
+    "block_tokens": 8,
+    "keep_cached": true
+  },
+  "repeats": 5,
+  "policies": {
+    "contig_reserve": {
+      "pool_bytes": 2859663360,
+      "clock_overhead_ns": 23,
+      "ops": {
+        "create": {
+          "n": 512,
+          "p50_ns": {
+            "median": 33,
+            "min": 33,
+            "max": 35
+          },
+          "p99_ns": {
+            "median": 108,
+            "min": 100,
+            "max": 123
+          }
+        },
+        "fork": {
+          "n": 0,
+          "p50_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "p99_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "release": {
+          "n": 512,
+          "p50_ns": {
+            "median": 56,
+            "min": 55,
+            "max": 58
+          },
+          "p99_ns": {
+            "median": 140,
+            "min": 128,
+            "max": 171
+          }
+        },
+        "match_prefix": {
+          "n": 512,
+          "p50_ns": {
+            "median": 24,
+            "min": 24,
+            "max": 24
+          },
+          "p99_ns": {
+            "median": 29,
+            "min": 25,
+            "max": 30
+          }
+        },
+        "append_prompt": {
+          "n": 512,
+          "p50_ns": {
+            "median": 43,
+            "min": 43,
+            "max": 44
+          },
+          "p99_ns": {
+            "median": 53,
+            "min": 46,
+            "max": 54
+          }
+        },
+        "seal": {
+          "n": 512,
+          "p50_ns": {
+            "median": 25,
+            "min": 25,
+            "max": 25
+          },
+          "p99_ns": {
+            "median": 31,
+            "min": 26,
+            "max": 35
+          }
+        },
+        "append_decode": {
+          "n": 40352,
+          "p50_ns": {
+            "median": 43,
+            "min": 43,
+            "max": 44
+          },
+          "p99_ns": {
+            "median": 54,
+            "min": 46,
+            "max": 59
+          }
+        },
+        "copying_ops_with_sync": {
+          "n": 0,
+          "p50_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "p99_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          }
+        }
+      }
+    },
+    "paged": {
+      "pool_bytes": 2859663360,
+      "clock_overhead_ns": 23,
+      "ops": {
+        "create": {
+          "n": 512,
+          "p50_ns": {
+            "median": 27,
+            "min": 27,
+            "max": 28
+          },
+          "p99_ns": {
+            "median": 105,
+            "min": 83,
+            "max": 160
+          }
+        },
+        "fork": {
+          "n": 0,
+          "p50_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "p99_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "release": {
+          "n": 512,
+          "p50_ns": {
+            "median": 291,
+            "min": 286,
+            "max": 306
+          },
+          "p99_ns": {
+            "median": 649,
+            "min": 609,
+            "max": 688
+          }
+        },
+        "match_prefix": {
+          "n": 512,
+          "p50_ns": {
+            "median": 38,
+            "min": 27,
+            "max": 39
+          },
+          "p99_ns": {
+            "median": 43,
+            "min": 42,
+            "max": 45
+          }
+        },
+        "append_prompt": {
+          "n": 512,
+          "p50_ns": {
+            "median": 1755,
+            "min": 1694,
+            "max": 1794
+          },
+          "p99_ns": {
+            "median": 4374,
+            "min": 4161,
+            "max": 4429
+          }
+        },
+        "seal": {
+          "n": 512,
+          "p50_ns": {
+            "median": 26,
+            "min": 26,
+            "max": 28
+          },
+          "p99_ns": {
+            "median": 39,
+            "min": 36,
+            "max": 41
+          }
+        },
+        "append_decode": {
+          "n": 40352,
+          "p50_ns": {
+            "median": 67,
+            "min": 66,
+            "max": 70
+          },
+          "p99_ns": {
+            "median": 96,
+            "min": 92,
+            "max": 99
+          }
+        },
+        "copying_ops_with_sync": {
+          "n": 0,
+          "p50_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "p99_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          }
+        }
+      }
+    },
+    "paged_prefix": {
+      "pool_bytes": 2859663360,
+      "clock_overhead_ns": 23,
+      "ops": {
+        "create": {
+          "n": 512,
+          "p50_ns": {
+            "median": 28,
+            "min": 27,
+            "max": 28
+          },
+          "p99_ns": {
+            "median": 141,
+            "min": 102,
+            "max": 206
+          }
+        },
+        "fork": {
+          "n": 0,
+          "p50_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "p99_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "release": {
+          "n": 512,
+          "p50_ns": {
+            "median": 244,
+            "min": 241,
+            "max": 250
+          },
+          "p99_ns": {
+            "median": 750,
+            "min": 723,
+            "max": 776
+          }
+        },
+        "match_prefix": {
+          "n": 512,
+          "p50_ns": {
+            "median": 2362,
+            "min": 2324,
+            "max": 2375
+          },
+          "p99_ns": {
+            "median": 3599,
+            "min": 2684,
+            "max": 3996
+          }
+        },
+        "append_prompt": {
+          "n": 512,
+          "p50_ns": {
+            "median": 146,
+            "min": 140,
+            "max": 149
+          },
+          "p99_ns": {
+            "median": 3048,
+            "min": 2940,
+            "max": 3173
+          }
+        },
+        "seal": {
+          "n": 512,
+          "p50_ns": {
+            "median": 109,
+            "min": 108,
+            "max": 111
+          },
+          "p99_ns": {
+            "median": 2265,
+            "min": 2177,
+            "max": 2621
+          }
+        },
+        "append_decode": {
+          "n": 40352,
+          "p50_ns": {
+            "median": 71,
+            "min": 70,
+            "max": 75
+          },
+          "p99_ns": {
+            "median": 158,
+            "min": 152,
+            "max": 160
+          }
+        },
+        "copying_ops_with_sync": {
+          "n": 0,
+          "p50_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "p99_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          }
+        }
+      }
+    },
+    "paged_cow": {
+      "pool_bytes": 2859663360,
+      "clock_overhead_ns": 23,
+      "ops": {
+        "create": {
+          "n": 512,
+          "p50_ns": {
+            "median": 26,
+            "min": 26,
+            "max": 27
+          },
+          "p99_ns": {
+            "median": 138,
+            "min": 115,
+            "max": 154
+          }
+        },
+        "fork": {
+          "n": 0,
+          "p50_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "p99_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "release": {
+          "n": 512,
+          "p50_ns": {
+            "median": 290,
+            "min": 282,
+            "max": 299
+          },
+          "p99_ns": {
+            "median": 646,
+            "min": 607,
+            "max": 780
+          }
+        },
+        "match_prefix": {
+          "n": 512,
+          "p50_ns": {
+            "median": 35,
+            "min": 34,
+            "max": 39
+          },
+          "p99_ns": {
+            "median": 43,
+            "min": 41,
+            "max": 47
+          }
+        },
+        "append_prompt": {
+          "n": 512,
+          "p50_ns": {
+            "median": 1698,
+            "min": 1683,
+            "max": 1772
+          },
+          "p99_ns": {
+            "median": 4614,
+            "min": 4093,
+            "max": 5061
+          }
+        },
+        "seal": {
+          "n": 512,
+          "p50_ns": {
+            "median": 26,
+            "min": 26,
+            "max": 26
+          },
+          "p99_ns": {
+            "median": 38,
+            "min": 37,
+            "max": 40
+          }
+        },
+        "append_decode": {
+          "n": 40352,
+          "p50_ns": {
+            "median": 66,
+            "min": 66,
+            "max": 67
+          },
+          "p99_ns": {
+            "median": 95,
+            "min": 89,
+            "max": 111
+          }
+        },
+        "copying_ops_with_sync": {
+          "n": 0,
+          "p50_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "p99_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          }
+        }
+      }
+    },
+    "kvpager": {
+      "pool_bytes": 2859663360,
+      "clock_overhead_ns": 23,
+      "ops": {
+        "create": {
+          "n": 512,
+          "p50_ns": {
+            "median": 27,
+            "min": 26,
+            "max": 28
+          },
+          "p99_ns": {
+            "median": 135,
+            "min": 113,
+            "max": 142
+          }
+        },
+        "fork": {
+          "n": 0,
+          "p50_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "p99_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "release": {
+          "n": 512,
+          "p50_ns": {
+            "median": 247,
+            "min": 241,
+            "max": 253
+          },
+          "p99_ns": {
+            "median": 825,
+            "min": 720,
+            "max": 920
+          }
+        },
+        "match_prefix": {
+          "n": 512,
+          "p50_ns": {
+            "median": 2370,
+            "min": 2313,
+            "max": 2421
+          },
+          "p99_ns": {
+            "median": 2973,
+            "min": 2765,
+            "max": 3320
+          }
+        },
+        "append_prompt": {
+          "n": 512,
+          "p50_ns": {
+            "median": 146,
+            "min": 139,
+            "max": 151
+          },
+          "p99_ns": {
+            "median": 3132,
+            "min": 2973,
+            "max": 3922
+          }
+        },
+        "seal": {
+          "n": 512,
+          "p50_ns": {
+            "median": 111,
+            "min": 107,
+            "max": 114
+          },
+          "p99_ns": {
+            "median": 2143,
+            "min": 2025,
+            "max": 2924
+          }
+        },
+        "append_decode": {
+          "n": 40352,
+          "p50_ns": {
+            "median": 74,
+            "min": 70,
+            "max": 74
+          },
+          "p99_ns": {
+            "median": 156,
+            "min": 150,
+            "max": 161
+          }
+        },
+        "copying_ops_with_sync": {
+          "n": 0,
+          "p50_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "p99_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          }
+        }
+      }
+    },
+    "contig_realloc": {
+      "pool_bytes": 2859663360,
+      "clock_overhead_ns": 25,
+      "ops": {
+        "create": {
+          "n": 512,
+          "p50_ns": {
+            "median": 44,
+            "min": 43,
+            "max": 45
+          },
+          "p99_ns": {
+            "median": 242,
+            "min": 217,
+            "max": 256
+          }
+        },
+        "fork": {
+          "n": 0,
+          "p50_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "p99_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "release": {
+          "n": 512,
+          "p50_ns": {
+            "median": 135,
+            "min": 118,
+            "max": 135
+          },
+          "p99_ns": {
+            "median": 294,
+            "min": 285,
+            "max": 326
+          }
+        },
+        "match_prefix": {
+          "n": 512,
+          "p50_ns": {
+            "median": 37,
+            "min": 35,
+            "max": 38
+          },
+          "p99_ns": {
+            "median": 71,
+            "min": 63,
+            "max": 75
+          }
+        },
+        "append_prompt": {
+          "n": 512,
+          "p50_ns": {
+            "median": 187,
+            "min": 183,
+            "max": 193
+          },
+          "p99_ns": {
+            "median": 311,
+            "min": 284,
+            "max": 359
+          }
+        },
+        "seal": {
+          "n": 512,
+          "p50_ns": {
+            "median": 35,
+            "min": 34,
+            "max": 36
+          },
+          "p99_ns": {
+            "median": 83,
+            "min": 76,
+            "max": 90
+          }
+        },
+        "append_decode": {
+          "n": 40352,
+          "p50_ns": {
+            "median": 59,
+            "min": 58,
+            "max": 60
+          },
+          "p99_ns": {
+            "median": 273,
+            "min": 248,
+            "max": 406
+          }
+        },
+        "copying_ops_with_sync": {
+          "n": 387,
+          "p50_ns": {
+            "median": 66213,
+            "min": 63771,
+            "max": 66527
+          },
+          "p99_ns": {
+            "median": 182985,
+            "min": 152772,
+            "max": 437768
+          }
+        }
+      }
+    },
+    "contig_realloc_unbounded": {
+      "pool_bytes": 2859663360,
+      "clock_overhead_ns": 23,
+      "ops": {
+        "create": {
+          "n": 512,
+          "p50_ns": {
+            "median": 45,
+            "min": 38,
+            "max": 72
+          },
+          "p99_ns": {
+            "median": 202,
+            "min": 148,
+            "max": 441
+          }
+        },
+        "fork": {
+          "n": 0,
+          "p50_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "p99_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "release": {
+          "n": 512,
+          "p50_ns": {
+            "median": 120,
+            "min": 111,
+            "max": 181
+          },
+          "p99_ns": {
+            "median": 426,
+            "min": 236,
+            "max": 456
+          }
+        },
+        "match_prefix": {
+          "n": 512,
+          "p50_ns": {
+            "median": 30,
+            "min": 27,
+            "max": 48
+          },
+          "p99_ns": {
+            "median": 89,
+            "min": 50,
+            "max": 92
+          }
+        },
+        "append_prompt": {
+          "n": 512,
+          "p50_ns": {
+            "median": 101,
+            "min": 95,
+            "max": 134
+          },
+          "p99_ns": {
+            "median": 179,
+            "min": 148,
+            "max": 215
+          }
+        },
+        "seal": {
+          "n": 512,
+          "p50_ns": {
+            "median": 29,
+            "min": 26,
+            "max": 47
+          },
+          "p99_ns": {
+            "median": 97,
+            "min": 61,
+            "max": 104
+          }
+        },
+        "append_decode": {
+          "n": 40352,
+          "p50_ns": {
+            "median": 96,
+            "min": 91,
+            "max": 134
+          },
+          "p99_ns": {
+            "median": 7573,
+            "min": 4546,
+            "max": 7957
+          }
+        },
+        "copying_ops_with_sync": {
+          "n": 7307,
+          "p50_ns": {
+            "median": 65676,
+            "min": 64736,
+            "max": 67112
+          },
+          "p99_ns": {
+            "median": 116587,
+            "min": 113928,
+            "max": 126167
+          }
+        }
+      }
+    },
+    "contig_reserve_best_fit": {
+      "pool_bytes": 2859663360,
+      "clock_overhead_ns": 24,
+      "ops": {
+        "create": {
+          "n": 512,
+          "p50_ns": {
+            "median": 42,
+            "min": 41,
+            "max": 43
+          },
+          "p99_ns": {
+            "median": 104,
+            "min": 95,
+            "max": 128
+          }
+        },
+        "fork": {
+          "n": 0,
+          "p50_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "p99_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "release": {
+          "n": 512,
+          "p50_ns": {
+            "median": 57,
+            "min": 55,
+            "max": 59
+          },
+          "p99_ns": {
+            "median": 135,
+            "min": 129,
+            "max": 146
+          }
+        },
+        "match_prefix": {
+          "n": 512,
+          "p50_ns": {
+            "median": 25,
+            "min": 24,
+            "max": 36
+          },
+          "p99_ns": {
+            "median": 39,
+            "min": 37,
+            "max": 42
+          }
+        },
+        "append_prompt": {
+          "n": 512,
+          "p50_ns": {
+            "median": 42,
+            "min": 42,
+            "max": 44
+          },
+          "p99_ns": {
+            "median": 49,
+            "min": 48,
+            "max": 54
+          }
+        },
+        "seal": {
+          "n": 512,
+          "p50_ns": {
+            "median": 25,
+            "min": 25,
+            "max": 26
+          },
+          "p99_ns": {
+            "median": 39,
+            "min": 38,
+            "max": 42
+          }
+        },
+        "append_decode": {
+          "n": 40352,
+          "p50_ns": {
+            "median": 42,
+            "min": 42,
+            "max": 44
+          },
+          "p99_ns": {
+            "median": 51,
+            "min": 50,
+            "max": 55
+          }
+        },
+        "copying_ops_with_sync": {
+          "n": 0,
+          "p50_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "p99_ns": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          }
+        }
+      }
+    }
+  }
+}

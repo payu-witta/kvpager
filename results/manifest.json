@@ -33,6 +33,18 @@
           "ample_pool_jobs_with_out_of_memory": 0
         }
       }
+    },
+    "gpu-rtx4060-laptop": {
+      "description": "Scored T-B, kernel benchmark and T-C on the RTX 4060 Laptop GPU (evidence tiers T-B and T-C). tb holds the reported T-B latencies, a repeat on an idle machine. tb-first-run holds the first run of the same six replays, which is kept but not reported because a short plotting process and small table scripts ran on the machine during its first minute",
+      "command": "powershell -File scripts/confirm.ps1 -Stage gpu -Commit fef60966f0e2cad649c94ee3ed54c485ea94a25e, then the six latency commands of scripts/gpu.sh repeated into tb"
+    },
+    "gpu-tesla-t4": {
+      "description": "Replication on a Colab Tesla T4: T-B, kernel benchmark, and T-C on the first 8 requests of each trace, reported beside the local run and never pooled with it",
+      "command": "latency, kvpager_bench_kernels and real_model --requests 8 at fef60966f0e2cad649c94ee3ed54c485ea94a25e, protocol section 16"
+    },
+    "gpu-rtx4060-laptop-extra-block8-added-after-freeze": {
+      "description": "EXTRA run added after the protocol freeze, not scored: T-C with 8-token pages on the first 8 requests of each trace",
+      "command": "python -m kvpager_eval.real_model --block 8 --requests 8, float16 and float32"
     }
   },
   "attribution": [
@@ -141,6 +153,246 @@
       "file": "results/traces-confirm.sha256",
       "sha256": "7a17ae4d16348e390c1f390dafd7c9159c425894cce5df8be28ecb2179a1ab00",
       "command": "scripts/experiment.sh confirm, sha256sum over the traces of python -m kvpager_eval.generate with python/kvpager_eval/traces.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-rtx4060-laptop/attention-1.csv",
+      "sha256": "b640229da004499211ec65da019bfea94f98cf5f9d7659c408ec07375b45835b",
+      "command": "kvpager_bench_kernels attention --run 1",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-rtx4060-laptop/attention-2.csv",
+      "sha256": "b43b97c90f202c04457d52809929a46007fe7e98152440d82a2fdd900b978cdd",
+      "command": "kvpager_bench_kernels attention --run 2",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-rtx4060-laptop/attention-3.csv",
+      "sha256": "74c8701d0a296eb8831ddd023be1aef102c787d616225adf12b10a781faec7d8",
+      "command": "kvpager_bench_kernels attention --run 3",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-rtx4060-laptop/copy-1.csv",
+      "sha256": "d1c6e589cf0c7140e2d9fed64768e50e4569a3b2f81b71a09b24d34c1e979f4f",
+      "command": "kvpager_bench_kernels copy --run 1",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-rtx4060-laptop/copy-2.csv",
+      "sha256": "f63ae844d4540547fbe09ff429a515246d166d9435fabae0e03735e81bbe85f9",
+      "command": "kvpager_bench_kernels copy --run 2",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-rtx4060-laptop/copy-3.csv",
+      "sha256": "3e238cda58dafc5c519c37be919ab1682cae46202d58681910184afde78ca186",
+      "command": "kvpager_bench_kernels copy --run 3",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-rtx4060-laptop/footprint.csv",
+      "sha256": "91ad48a2f6b2b0b959931f5c77daf0b67829388dfac43d6a3821ede7e1d0d40b",
+      "command": "kvpager_bench_kernels footprint",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-rtx4060-laptop/gpu.csv",
+      "sha256": "f9144c46b04bf89c9b6de99a55d8be345bda51f8183b09bc5fa5d1e1a8529883",
+      "command": "nvidia-smi",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-rtx4060-laptop/tb/W0-base.json",
+      "sha256": "d292984fadd686b1ca0c6a4a31ec563c19df2bb143b7cfab3fc3751c6ac192a7",
+      "command": "python -m kvpager_eval.latency --arena cuda --geometry 24 2 64 with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-rtx4060-laptop/tb/W1-base.json",
+      "sha256": "57a65daa70cba3fcbd71459f9a1291307cafaf608a599d5fcb3a1073d1a498fe",
+      "command": "python -m kvpager_eval.latency --arena cuda --geometry 24 2 64 with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-rtx4060-laptop/tb/W2-job.json",
+      "sha256": "9e6cf7289769c64ec1bfa8cbe2f047cddcf5e671ca7200cdf8afc85459702578",
+      "command": "python -m kvpager_eval.latency --arena cuda --geometry 24 2 64 with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-rtx4060-laptop/tb/W3-job.json",
+      "sha256": "ae2023bdb351d619bc96a4ee8d5e074f7dd0451beffe3915740b3f0ecf960671",
+      "command": "python -m kvpager_eval.latency --arena cuda --geometry 24 2 64 with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-rtx4060-laptop/tb/W4-base.json",
+      "sha256": "5205d92989f33e860e93f80f291d50fcbb27f9e1b4f9aead96b1191ee4661feb",
+      "command": "python -m kvpager_eval.latency --arena cuda --geometry 24 2 64 with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-rtx4060-laptop/tb/W5-n4.json",
+      "sha256": "5326319042e990d38a3cda9a8fd08e51454e444d77138924a0d61c5628ddcc8a",
+      "command": "python -m kvpager_eval.latency --arena cuda --geometry 24 2 64 with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-rtx4060-laptop/tb-first-run/W0-base.json",
+      "sha256": "7e31a8074862b01157f7a2bb1a2d01812c4d97a400209846838131a630d81c9f",
+      "command": "python -m kvpager_eval.latency --arena cuda --geometry 24 2 64 with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-rtx4060-laptop/tb-first-run/W1-base.json",
+      "sha256": "baefb1067fbb0dac48d113b0d11615fa42239ceeb6bb9aa38a33389e8fb1a1f1",
+      "command": "python -m kvpager_eval.latency --arena cuda --geometry 24 2 64 with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-rtx4060-laptop/tb-first-run/W2-job.json",
+      "sha256": "964887040463b55ab0c8f6bf5e7d70922e83d527f53b08fbed2696d337ae4435",
+      "command": "python -m kvpager_eval.latency --arena cuda --geometry 24 2 64 with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-rtx4060-laptop/tb-first-run/W3-job.json",
+      "sha256": "40277d385935bf405e471cf6854cb9a3aaa0ad690520f4d63ce3ac541fb07ae3",
+      "command": "python -m kvpager_eval.latency --arena cuda --geometry 24 2 64 with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-rtx4060-laptop/tb-first-run/W4-base.json",
+      "sha256": "c70ba5ef37e3db0dd992c24b614000c79b5c54c75ad9e268114dd26287466d79",
+      "command": "python -m kvpager_eval.latency --arena cuda --geometry 24 2 64 with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-rtx4060-laptop/tb-first-run/W5-n4.json",
+      "sha256": "3855e8f3cc524221dda3a45cfa69614e991948b194c8b992d33466af6e6e0dfe",
+      "command": "python -m kvpager_eval.latency --arena cuda --geometry 24 2 64 with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-rtx4060-laptop/tc-float16.json",
+      "sha256": "cfd6718846496028f695d909c5ceb0f3233720c88c2ba30ddaf7fcefae5e6de8",
+      "command": "python -m kvpager_eval.real_model --dtype float16 --block 16 --requests 32",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-rtx4060-laptop/tc-float32.json",
+      "sha256": "40da2c900c20efba51936c4c15a4a167d886f8324f2a622c596070d53f484a3a",
+      "command": "python -m kvpager_eval.real_model --dtype float32 --block 16 --requests 32",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-tesla-t4/attention-1.csv",
+      "sha256": "57191da6d5c828429595f78b99bd458f1b19d4a90b6975eda133a0a703709764",
+      "command": "kvpager_bench_kernels attention --run 1",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-tesla-t4/attention-2.csv",
+      "sha256": "d4a92ed476c3bb3fadbf878ba03d0982f2552e944a3b7b267df197d01a7e3d0c",
+      "command": "kvpager_bench_kernels attention --run 2",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-tesla-t4/attention-3.csv",
+      "sha256": "b77d4b96be523b911d45c560b77f21f987e39f237ef8a7439a7af85c4d1c396b",
+      "command": "kvpager_bench_kernels attention --run 3",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-tesla-t4/copy-1.csv",
+      "sha256": "8e669c8edf08bd4034e41b3d974da5a6c6e118c2a0fee31c349615b57f32feb8",
+      "command": "kvpager_bench_kernels copy --run 1",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-tesla-t4/copy-2.csv",
+      "sha256": "7782dcced0ee662b553e358432973df71f2c572d083df25b0f6aab391822b8f5",
+      "command": "kvpager_bench_kernels copy --run 2",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-tesla-t4/copy-3.csv",
+      "sha256": "0c8ee7c2abbb9511ce77e881f85d68a49a7134668a4d2f1068920b0d4c53acd4",
+      "command": "kvpager_bench_kernels copy --run 3",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-tesla-t4/footprint.csv",
+      "sha256": "fd2a7293cb81bd7fa7a5924a3e18bae0086feab08f1952b5836fda17ad0dbc65",
+      "command": "kvpager_bench_kernels footprint",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-tesla-t4/gpu.csv",
+      "sha256": "1d71bd0c4927545ae691eee990761ec01fc2974cffe1b1e9ef60b28720e3cb9f",
+      "command": "nvidia-smi",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-tesla-t4/tb/W0-base.json",
+      "sha256": "8d140bbc7d4094df6911e9c233428db26e0034abda9667c826f0adc37c364f9a",
+      "command": "python -m kvpager_eval.latency --arena cuda --geometry 24 2 64 with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-tesla-t4/tb/W1-base.json",
+      "sha256": "5611bdfdb27359c25408035b97c0bac27a4692e7e6046014605f88a44998ba63",
+      "command": "python -m kvpager_eval.latency --arena cuda --geometry 24 2 64 with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-tesla-t4/tb/W2-job.json",
+      "sha256": "63bddd82211ea8816e45c417cc297d238a1e251805336ab7fb105a37d845897b",
+      "command": "python -m kvpager_eval.latency --arena cuda --geometry 24 2 64 with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-tesla-t4/tb/W3-job.json",
+      "sha256": "228e983e3a5c4565a781158ae8bebab730f2c93dded4021fca32ff46603282ae",
+      "command": "python -m kvpager_eval.latency --arena cuda --geometry 24 2 64 with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-tesla-t4/tb/W4-base.json",
+      "sha256": "b21d66b19af740c0bdd701310decb41f0062d3a8397300256ae1f7635a4f89ca",
+      "command": "python -m kvpager_eval.latency --arena cuda --geometry 24 2 64 with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-tesla-t4/tb/W5-n4.json",
+      "sha256": "f178b79d92ab945c110207a270fc81cb399cf4ef0f91dc9bdd3bcce8317cf4a1",
+      "command": "python -m kvpager_eval.latency --arena cuda --geometry 24 2 64 with python/experiments/final.toml",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-tesla-t4/tc-float16.json",
+      "sha256": "cb9798babf09eba3e3014e221ee085a983102471791c73df41729e1d70535a22",
+      "command": "python -m kvpager_eval.real_model --dtype float16 --block 16 --requests 8",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-tesla-t4/tc-float32.json",
+      "sha256": "98b4596a37ce13db8f69f3c9a875accd0f015a8c8a4cc062d2b7f4bbdf6ef730",
+      "command": "python -m kvpager_eval.real_model --dtype float32 --block 16 --requests 8",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-rtx4060-laptop-extra-block8-added-after-freeze/tc-float16.json",
+      "sha256": "e8244c1db9943013a1d6a29c63fdc0b58a62d58c3101c9b65597b79241a6117c",
+      "command": "python -m kvpager_eval.real_model --dtype float16 --block 8 --requests 8",
+      "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
+    },
+    {
+      "file": "results/confirm/gpu-rtx4060-laptop-extra-block8-added-after-freeze/tc-float32.json",
+      "sha256": "4f85c4c3f21a0e5d7bcc6a0f1a65c3da20dd2bf192a7b4f262d48b1f7f9d79d5",
+      "command": "python -m kvpager_eval.real_model --dtype float32 --block 8 --requests 8",
       "commit": "fef60966f0e2cad649c94ee3ed54c485ea94a25e"
     }
   ]

@@ -1,0 +1,2 @@
+commit,name,driver_version,memory.total [MiB],memory.used [MiB]
+fef60966f0e2cad649c94ee3ed54c485ea94a25e,Tesla T4,580.82.07,15360 MiB,0 MiB
