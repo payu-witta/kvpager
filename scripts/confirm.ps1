@@ -37,7 +37,7 @@ if ((Split-Path $Unlock -Leaf) -ne "CONFIRM_UNLOCKED.md" -or -not (Select-String
 $apps = nvidia-smi --query-compute-apps=pid,process_name --format=csv,noheader
 if ($apps) { throw "another process is using the GPU: $apps" }
 $lock = Join-Path (Split-Path (Resolve-Path -LiteralPath $Unlock).Path -Parent) "gpu0.lock"
-$entry = "holder: eval`nstart: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')`ntimeout: 180 min`npurpose: confirm T-B and T-C at $Commit"
+$entry = "holder: confirm.ps1`nstart: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')`ntimeout: 180 min`npurpose: confirm T-B and T-C at $Commit"
 New-Item -ItemType File -Path $lock -Value $entry | Out-Null
 try {
     $script = ConvertTo-WslPath (Join-Path $PSScriptRoot "gpu.sh")
